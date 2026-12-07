@@ -11,6 +11,13 @@ using Microsoft.OpenApi.Models;
 
 const string FrontendCorsPolicy = "Frontend";
 
+if (args is ["hash-password", _, ..])
+{
+    Console.Error.WriteLine("Usage: dotnet run -- hash-password   (the password is read from a prompt or stdin, not arguments)");
+    Environment.ExitCode = 1;
+    return;
+}
+
 if (args is ["hash-password"])
 {
     var plainPassword = ReadPassword();
