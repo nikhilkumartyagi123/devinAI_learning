@@ -99,7 +99,7 @@ public class EmployeesController(AppDbContext db) : ControllerBase
             return ValidationProblem(ModelState);
         }
 
-        var email = dto.Email.Trim();
+        var email = NormalizeEmail(dto.Email);
         if (await db.Employees.AnyAsync(e => e.Email == email && e.Id != currentId))
         {
             return Conflict(new ProblemDetails
@@ -117,13 +117,15 @@ public class EmployeesController(AppDbContext db) : ControllerBase
     {
         employee.FirstName = dto.FirstName.Trim();
         employee.LastName = dto.LastName.Trim();
-        employee.Email = dto.Email.Trim();
+        employee.Email = NormalizeEmail(dto.Email);
         employee.Phone = dto.Phone.Trim();
         employee.Role = dto.Role.Trim();
         employee.Salary = dto.Salary!.Value;
         employee.HireDate = dto.HireDate!.Value.Date;
         employee.DepartmentId = dto.DepartmentId;
     }
+
+    private static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 
     private static EmployeeDto ToDto(Employee e) => new(
         e.Id, e.FirstName, e.LastName, e.Email, e.Phone, e.Role,
