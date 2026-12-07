@@ -1,4 +1,4 @@
-import type { Department, DepartmentInput, Employee, EmployeeInput } from '../types';
+import type { Department, DepartmentInput, Employee, EmployeeInput, Session } from '../types';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000').replace(/\/$/, '');
 
@@ -17,11 +17,47 @@ export class ApiError extends Error {
   }
 }
 
+const SESSION_KEY = 'employee-management.session';
+const unauthorizedListeners = new Set<() => void>();
+
+export function getSession(): Session | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    const session = raw ? (JSON.parse(raw) as Session) : null;
+    if (session && new Date(session.expiresAt).getTime() > Date.now()) return session;
+  } catch {
+    // Ignore malformed storage and treat it as signed out.
+  }
+  localStorage.removeItem(SESSION_KEY);
+  return null;
+}
+
+export function clearSession() {
+  localStorage.removeItem(SESSION_KEY);
+}
+
+/** Registers a callback fired when the API rejects the stored token. Returns an unsubscribe function. */
+export function onUnauthorized(listener: () => void): () => void {
+  unauthorizedListeners.add(listener);
+  return () => unauthorizedListeners.delete(listener);
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const session = getSession();
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...init?.headers },
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
+      ...init?.headers,
+    },
   });
+
+  if (response.status === 401 && session) {
+    clearSession();
+    unauthorizedListeners.forEach((listener) => listener());
+  }
 
   if (!response.ok) {
     throw new ApiError(response.status, await errorMessage(response));
@@ -41,6 +77,17 @@ async function errorMessage(response: Response): Promise<string> {
     return `Request failed (${response.status})`;
   }
 }
+
+export const authApi = {
+  async login(username: string, password: string): Promise<Session> {
+    const session = await request<Session>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    });
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    return session;
+  },
+};
 
 export interface EmployeeFilters {
   departmentId?: number;

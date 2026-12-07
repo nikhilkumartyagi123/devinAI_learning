@@ -31,3 +31,9 @@ export interface EmployeeInput {
   hireDate: string;
   departmentId: number;
 }
+
+export interface Session {
+  token: string;
+  expiresAt: string;
+  username: string;
+}

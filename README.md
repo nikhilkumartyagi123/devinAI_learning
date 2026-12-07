@@ -24,6 +24,19 @@ dotnet run
 
 Build the whole solution with `cd backend && dotnet build`.
 
+### Authentication
+
+Every endpoint except `POST /api/auth/login` requires a JWT bearer token (`Authorization: Bearer <token>`).
+
+- Development login: **admin / Admin@123** (configured in `appsettings.Development.json`).
+- Users live in config under `Auth:Users` as `{ "Username", "PasswordHash" }`. Generate a hash with:
+  ```bash
+  dotnet run -- hash-password 'MyStrongPassword'
+  ```
+- Outside Development you must set `Auth:Jwt:SigningKey` (32+ characters) and at least one user, e.g. via environment variables `Auth__Jwt__SigningKey`, `Auth__Users__0__Username`, `Auth__Users__0__PasswordHash`. The API refuses to start otherwise.
+- Login is rate-limited to 5 attempts per minute per IP (429 when exceeded).
+- In Swagger, call `/api/auth/login`, then click **Authorize** and paste the token.
+
 ## Frontend
 
 ```bash
@@ -32,14 +45,18 @@ npm install
 npm run dev
 ```
 
-- App runs at **http://localhost:5173**.
+- App runs at **http://localhost:5173**. Sign in with the development login above; the token is kept in `localStorage` until it expires or you log out.
 - The API base URL comes from `VITE_API_BASE_URL` (defaults to `http://localhost:5000`). To override it, copy `.env.example` to `.env.local` and edit it.
 - Production build: `npm run build` · Lint: `npm run lint`
 
 ## API endpoints
 
+All endpoints except login return 401 without a valid token.
+
 | Method | Endpoint | Description |
 | --- | --- | --- |
+| POST | `/api/auth/login` | Exchange `{ "username", "password" }` for `{ token, expiresAt, username }` (401 on bad credentials, 429 when rate-limited). No token required. |
+| GET | `/api/auth/me` | Current user |
 | GET | `/api/employees?departmentId={id}&search={text}` | List employees; both query params optional. `search` matches first/last name, email or role. |
 | GET | `/api/employees/{id}` | Get an employee (404 if missing) |
 | POST | `/api/employees` | Create an employee (201; 400 on validation error; 409 on duplicate email) |
