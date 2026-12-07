@@ -120,8 +120,8 @@ public class EmployeesController(AppDbContext db) : ControllerBase
         employee.Email = dto.Email.Trim();
         employee.Phone = dto.Phone.Trim();
         employee.Role = dto.Role.Trim();
-        employee.Salary = dto.Salary;
-        employee.HireDate = dto.HireDate.Date;
+        employee.Salary = dto.Salary!.Value;
+        employee.HireDate = dto.HireDate!.Value.Date;
         employee.DepartmentId = dto.DepartmentId;
     }
 

@@ -31,11 +31,11 @@ public class EmployeeUpsertDto
     [StringLength(100)]
     public string Role { get; set; } = string.Empty;
 
-    [Range(0, 100_000_000)]
-    public decimal Salary { get; set; }
+    [Required, Range(0, 100_000_000)]
+    public decimal? Salary { get; set; }
 
     [Required]
-    public DateTime HireDate { get; set; }
+    public DateTime? HireDate { get; set; }
 
     [Range(1, int.MaxValue, ErrorMessage = "DepartmentId is required.")]
     public int DepartmentId { get; set; }
