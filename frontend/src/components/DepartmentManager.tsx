@@ -103,7 +103,7 @@ export default function DepartmentManager({ departments, error, onChanged }: Dep
                 <div className="actions">
                   <button
                     type="button"
-                    className="button button-small button-secondary"
+                    className="button button-small button-warning"
                     onClick={() => {
                       setEditingId(d.id);
                       setEditingName(d.name);

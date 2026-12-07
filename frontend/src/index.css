@@ -129,6 +129,15 @@ select:focus {
   background: #f3f4f6;
 }
 
+.button-warning {
+  background: #facc15;
+  color: #422006;
+}
+
+.button-warning:hover:not(:disabled) {
+  background: #eab308;
+}
+
 .button-danger {
   background: var(--danger);
 }
