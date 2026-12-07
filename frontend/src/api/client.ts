@@ -33,12 +33,13 @@ function readStoredSession(): string | null {
 }
 
 function writeStoredSession(value: string | null) {
-  memorySession = value;
   try {
     if (value === null) localStorage.removeItem(SESSION_KEY);
     else localStorage.setItem(SESSION_KEY, value);
+    // Storage is authoritative once written, so logout in another tab takes effect here too.
+    memorySession = null;
   } catch {
-    // Keep the in-memory copy only.
+    memorySession = value;
   }
 }
 
