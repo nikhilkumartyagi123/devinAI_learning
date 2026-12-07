@@ -1,0 +1,29 @@
+@HostAddress = http://localhost:5000
+
+# @name login
+POST {{HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "Admin@123" }
+
+###
+
+@token = {{login.response.body.token}}
+
+GET {{HostAddress}}/api/employees
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+GET {{HostAddress}}/api/employees?departmentId=1&search=alice
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+GET {{HostAddress}}/api/departments
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
