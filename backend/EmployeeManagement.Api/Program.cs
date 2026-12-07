@@ -11,8 +11,15 @@ using Microsoft.OpenApi.Models;
 
 const string FrontendCorsPolicy = "Frontend";
 
-if (args is ["hash-password", var plainPassword])
+if (args is ["hash-password"])
 {
+    var plainPassword = ReadPassword();
+    if (string.IsNullOrEmpty(plainPassword))
+    {
+        Console.Error.WriteLine("Password must not be empty.");
+        Environment.ExitCode = 1;
+        return;
+    }
     Console.WriteLine(new PasswordHasher<AuthUser>().HashPassword(new AuthUser(), plainPassword));
     return;
 }
@@ -109,3 +116,27 @@ app.UseRateLimiter();
 app.MapControllers();
 
 app.Run();
+
+// Reads the password from stdin (hidden when interactive) so it never appears in process arguments.
+static string ReadPassword()
+{
+    if (Console.IsInputRedirected) return Console.ReadLine() ?? string.Empty;
+
+    Console.Error.Write("Password: ");
+    var password = new System.Text.StringBuilder();
+    while (true)
+    {
+        var key = Console.ReadKey(intercept: true);
+        if (key.Key == ConsoleKey.Enter) break;
+        if (key.Key == ConsoleKey.Backspace)
+        {
+            if (password.Length > 0) password.Length--;
+        }
+        else if (!char.IsControl(key.KeyChar))
+        {
+            password.Append(key.KeyChar);
+        }
+    }
+    Console.Error.WriteLine();
+    return password.ToString();
+}

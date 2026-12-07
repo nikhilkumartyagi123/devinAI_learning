@@ -29,9 +29,9 @@ Build the whole solution with `cd backend && dotnet build`.
 Every endpoint except `POST /api/auth/login` requires a JWT bearer token (`Authorization: Bearer <token>`).
 
 - Development login: **admin / Admin@123** (configured in `appsettings.Development.json`).
-- Users live in config under `Auth:Users` as `{ "Username", "PasswordHash" }`. Generate a hash with:
+- Users live in config under `Auth:Users` as `{ "Username", "PasswordHash" }`. Generate a hash with the command below; it prompts for the password (or reads it from stdin) so it never appears in process arguments:
   ```bash
-  dotnet run -- hash-password 'MyStrongPassword'
+  dotnet run -- hash-password
   ```
 - Outside Development you must set `Auth:Jwt:SigningKey` (32+ characters) and at least one user, e.g. via environment variables `Auth__Jwt__SigningKey`, `Auth__Users__0__Username`, `Auth__Users__0__PasswordHash`. The API refuses to start otherwise.
 - Login is rate-limited to 5 attempts per minute per IP (429 when exceeded).
