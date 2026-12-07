@@ -26,6 +26,11 @@ builder.Services.AddOptions<AuthOptions>()
     .Bind(builder.Configuration.GetSection(AuthOptions.SectionName))
     .ValidateDataAnnotations()
     .Validate(o => o.Jwt.SigningKey.Length >= 32, "Auth:Jwt:SigningKey must be at least 32 characters.")
+    .Validate(o => o.Jwt.TokenLifetimeMinutes is >= 1 and <= 24 * 60, "Auth:Jwt:TokenLifetimeMinutes must be between 1 and 1440.")
+    .Validate(o => !string.IsNullOrWhiteSpace(o.Jwt.Issuer) && !string.IsNullOrWhiteSpace(o.Jwt.Audience),
+        "Auth:Jwt:Issuer and Auth:Jwt:Audience are required.")
+    .Validate(o => o.Users.All(u => !string.IsNullOrWhiteSpace(u.Username) && !string.IsNullOrWhiteSpace(u.PasswordHash)),
+        "Every Auth:Users entry needs a Username and PasswordHash.")
     .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IPasswordHasher<AuthUser>, PasswordHasher<AuthUser>>();
