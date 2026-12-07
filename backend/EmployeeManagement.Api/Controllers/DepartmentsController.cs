@@ -83,8 +83,12 @@ public class DepartmentsController(AppDbContext db) : ControllerBase
         return NoContent();
     }
 
-    private Task<bool> NameExistsAsync(string name, int? currentId) =>
-        db.Departments.AnyAsync(d => d.Name.ToLower() == name.ToLower() && d.Id != currentId);
+    // Compared in memory because SQLite's LOWER() only folds ASCII characters.
+    private async Task<bool> NameExistsAsync(string name, int? currentId)
+    {
+        var names = await db.Departments.Where(d => d.Id != currentId).Select(d => d.Name).ToListAsync();
+        return names.Any(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase));
+    }
 
     private ConflictObjectResult DuplicateName(string name) => Conflict(new ProblemDetails
     {
