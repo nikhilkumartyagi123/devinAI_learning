@@ -18,6 +18,7 @@ export class ApiError extends Error {
 }
 
 const SESSION_KEY = 'employee-management.session';
+const LOGIN_PATH = '/api/auth/login';
 const unauthorizedListeners = new Set<() => void>();
 
 export function getSession(): Session | null {
@@ -54,7 +55,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     },
   });
 
-  if (response.status === 401 && session) {
+  if (response.status === 401 && path !== LOGIN_PATH) {
     clearSession();
     unauthorizedListeners.forEach((listener) => listener());
   }
@@ -80,7 +81,7 @@ async function errorMessage(response: Response): Promise<string> {
 
 export const authApi = {
   async login(username: string, password: string): Promise<Session> {
-    const session = await request<Session>('/api/auth/login', {
+    const session = await request<Session>(LOGIN_PATH, {
       method: 'POST',
       body: JSON.stringify({ username, password }),
     });
