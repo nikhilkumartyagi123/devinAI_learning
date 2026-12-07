@@ -21,20 +21,41 @@ const SESSION_KEY = 'employee-management.session';
 const LOGIN_PATH = '/api/auth/login';
 const unauthorizedListeners = new Set<() => void>();
 
+// Storage access can throw (e.g. blocked by browser policy); fall back to an in-memory session.
+let memorySession: string | null = null;
+
+function readStoredSession(): string | null {
+  try {
+    return localStorage.getItem(SESSION_KEY);
+  } catch {
+    return memorySession;
+  }
+}
+
+function writeStoredSession(value: string | null) {
+  memorySession = value;
+  try {
+    if (value === null) localStorage.removeItem(SESSION_KEY);
+    else localStorage.setItem(SESSION_KEY, value);
+  } catch {
+    // Keep the in-memory copy only.
+  }
+}
+
 export function getSession(): Session | null {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
+    const raw = readStoredSession();
     const session = raw ? (JSON.parse(raw) as Session) : null;
     if (session && new Date(session.expiresAt).getTime() > Date.now()) return session;
   } catch {
     // Ignore malformed storage and treat it as signed out.
   }
-  localStorage.removeItem(SESSION_KEY);
+  writeStoredSession(null);
   return null;
 }
 
 export function clearSession() {
-  localStorage.removeItem(SESSION_KEY);
+  writeStoredSession(null);
 }
 
 /** Registers a callback fired when the API rejects the stored token. Returns an unsubscribe function. */
@@ -85,7 +106,7 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify({ username, password }),
     });
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    writeStoredSession(JSON.stringify(session));
     return session;
   },
 };
