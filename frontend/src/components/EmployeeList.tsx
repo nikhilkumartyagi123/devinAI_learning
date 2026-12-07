@@ -20,13 +20,14 @@ export default function EmployeeList({ departments, onEmployeesChanged }: Employ
   const [reloadKey, setReloadKey] = useState(0);
   const [editing, setEditing] = useState<Employee | null | undefined>(undefined);
   const [deleting, setDeleting] = useState<Employee | null>(null);
+  const activeDepartmentId = departments.some((d) => String(d.id) === departmentId) ? departmentId : '';
 
   useEffect(() => {
     let cancelled = false;
     const timer = setTimeout(() => {
       setLoading(true);
       employeesApi
-        .list({ search, departmentId: departmentId ? Number(departmentId) : undefined })
+        .list({ search, departmentId: activeDepartmentId ? Number(activeDepartmentId) : undefined })
         .then((data) => {
           if (!cancelled) {
             setEmployees(data);
@@ -44,7 +45,7 @@ export default function EmployeeList({ departments, onEmployeesChanged }: Employ
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [search, departmentId, reloadKey]);
+  }, [search, activeDepartmentId, reloadKey]);
 
   const refresh = () => {
     setReloadKey((k) => k + 1);
@@ -85,7 +86,7 @@ export default function EmployeeList({ departments, onEmployeesChanged }: Employ
           onChange={(e) => setSearch(e.target.value)}
           aria-label="Search employees"
         />
-        <select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} aria-label="Filter by department">
+        <select value={activeDepartmentId} onChange={(e) => setDepartmentId(e.target.value)} aria-label="Filter by department">
           <option value="">All departments</option>
           {departments.map((d) => (
             <option key={d.id} value={d.id}>
