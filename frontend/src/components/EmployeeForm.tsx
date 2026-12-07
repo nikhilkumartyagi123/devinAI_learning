@@ -20,6 +20,12 @@ interface FormState {
   departmentId: string;
 }
 
+function todayLocal(): string {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 function initialState(employee: Employee | null, departments: Department[]): FormState {
   if (employee) {
     return {
@@ -40,7 +46,7 @@ function initialState(employee: Employee | null, departments: Department[]): For
     phone: '',
     role: '',
     salary: '',
-    hireDate: new Date().toISOString().slice(0, 10),
+    hireDate: todayLocal(),
     departmentId: departments[0] ? String(departments[0].id) : '',
   };
 }
