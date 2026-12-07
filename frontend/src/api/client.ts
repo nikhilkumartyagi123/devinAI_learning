@@ -26,7 +26,7 @@ let memorySession: string | null = null;
 
 function readStoredSession(): string | null {
   try {
-    return localStorage.getItem(SESSION_KEY);
+    return localStorage.getItem(SESSION_KEY) ?? memorySession;
   } catch {
     return memorySession;
   }
