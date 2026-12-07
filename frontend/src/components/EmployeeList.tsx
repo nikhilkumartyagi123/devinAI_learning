@@ -6,12 +6,13 @@ import EmployeeForm from './EmployeeForm';
 
 interface EmployeeListProps {
   departments: Department[];
+  reloadToken: number;
   onEmployeesChanged: () => void;
 }
 
 const currency = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
-export default function EmployeeList({ departments, onEmployeesChanged }: EmployeeListProps) {
+export default function EmployeeList({ departments, reloadToken, onEmployeesChanged }: EmployeeListProps) {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [search, setSearch] = useState('');
   const [departmentId, setDepartmentId] = useState('');
@@ -45,7 +46,7 @@ export default function EmployeeList({ departments, onEmployeesChanged }: Employ
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [search, activeDepartmentId, reloadKey]);
+  }, [search, activeDepartmentId, reloadKey, reloadToken]);
 
   const refresh = () => {
     setReloadKey((k) => k + 1);

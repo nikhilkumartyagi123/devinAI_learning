@@ -7,6 +7,7 @@ import type { Department } from './types';
 export default function App() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [departmentsError, setDepartmentsError] = useState<string | null>(null);
+  const [employeesReloadToken, setEmployeesReloadToken] = useState(0);
 
   const loadDepartments = useCallback(async () => {
     try {
@@ -16,6 +17,11 @@ export default function App() {
       setDepartmentsError(err instanceof Error ? err.message : 'Failed to load departments.');
     }
   }, []);
+
+  const handleDepartmentsChanged = useCallback(async () => {
+    await loadDepartments();
+    setEmployeesReloadToken((t) => t + 1);
+  }, [loadDepartments]);
 
   useEffect(() => {
     void loadDepartments();
@@ -27,8 +33,12 @@ export default function App() {
         <h1>Employee Management</h1>
       </header>
       <main className="layout">
-        <EmployeeList departments={departments} onEmployeesChanged={() => void loadDepartments()} />
-        <DepartmentManager departments={departments} error={departmentsError} onChanged={loadDepartments} />
+        <EmployeeList
+          departments={departments}
+          reloadToken={employeesReloadToken}
+          onEmployeesChanged={() => void loadDepartments()}
+        />
+        <DepartmentManager departments={departments} error={departmentsError} onChanged={handleDepartmentsChanged} />
       </main>
     </div>
   );
